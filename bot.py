@@ -1,6 +1,6 @@
 
 import os, sqlite3, time, requests
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 from telegram.ext import Application, CommandHandler, MessageHandler, CallbackQueryHandler, ContextTypes, filters
 
 TOKEN=os.environ["BOT_TOKEN"]
@@ -10,7 +10,7 @@ db.execute("CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, wallet TEXT
 db.commit()
 
 def rate(h):
-    return 500 if h<1000 else 850+int((h-1000)//1000)*80
+    return min(5000, 500 if h<1000 else 850+int((h-1000)//1000)*80)
 
 def get_user(uid):
     r=db.execute("SELECT wallet,points,last,holdings FROM users WHERE id=?", (uid,)).fetchone()
@@ -34,7 +34,7 @@ def fetch_holdings(wallet):
     return 0
 
 async def start(update,ctx):
-    kb=[[InlineKeyboardButton("⛏️ Mining",callback_data="mine")],[InlineKeyboardButton("👛 Wallet",callback_data="wallet")],[InlineKeyboardButton("💰 Claim",callback_data="claim")],[InlineKeyboardButton("🛒 Buy ZLV",url="https://app.ston.fi/swap?chartVisible=false&ft=TON&tt="+JETTON)]]
+    kb=[[InlineKeyboardButton("🌐 Open ZELVORA App",web_app=WebAppInfo(url="https://mermaid-bd9c46.netlify.app"))],[InlineKeyboardButton("⛏️ Mining",callback_data="mine")],[InlineKeyboardButton("👛 Wallet",callback_data="wallet")],[InlineKeyboardButton("💰 Claim",callback_data="claim")],[InlineKeyboardButton("🛒 Buy ZLV",url="https://app.ston.fi/swap?chartVisible=false&ft=TON&tt="+JETTON)]]
     await update.message.reply_text("⛏️ ZELVORA Mining\n\nBase: 500 ZLV/day\nHold 1,000 ZLV = 850/day\nEvery extra 1,000 ZLV = +80/day\n\nSend your TON wallet address to link it.",reply_markup=InlineKeyboardMarkup(kb))
 
 async def wallet_text(update,ctx):
